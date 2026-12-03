@@ -12,9 +12,6 @@
       "role": "Technical Support"
     }
   ],
-  "require": {
-    "mageplaza/module-shop-by-brand": "^4.10.0"
-  },
   "autoload": {
     "files": [
       "registration.php"
