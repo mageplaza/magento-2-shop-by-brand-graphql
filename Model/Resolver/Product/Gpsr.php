@@ -27,7 +27,9 @@ use Magento\Framework\GraphQl\Query\Resolver\BatchRequestItemInterface;
 use Magento\Framework\GraphQl\Query\Resolver\BatchResolverInterface;
 use Magento\Framework\GraphQl\Query\Resolver\BatchResponse;
 use Magento\Framework\GraphQl\Query\Resolver\ContextInterface;
+use Magento\GraphQlCache\Model\CacheableQuery;
 use Mageplaza\Shopbybrand\Helper\Data;
+use Mageplaza\Shopbybrand\Model\Brand;
 use Mageplaza\Shopbybrand\Model\Gpsr\Resolver;
 
 /**
@@ -47,17 +49,25 @@ class Gpsr implements BatchResolverInterface
     protected $gpsrResolver;
 
     /**
+     * @var CacheableQuery
+     */
+    protected $cacheableQuery;
+
+    /**
      * Gpsr constructor.
      *
      * @param Data $helperData
      * @param Resolver $gpsrResolver
+     * @param CacheableQuery $cacheableQuery
      */
     public function __construct(
         Data $helperData,
-        Resolver $gpsrResolver
+        Resolver $gpsrResolver,
+        CacheableQuery $cacheableQuery
     ) {
-        $this->helperData   = $helperData;
-        $this->gpsrResolver = $gpsrResolver;
+        $this->helperData     = $helperData;
+        $this->gpsrResolver   = $gpsrResolver;
+        $this->cacheableQuery = $cacheableQuery;
     }
 
     /**
@@ -112,7 +122,18 @@ class Gpsr implements BatchResolverInterface
      */
     protected function load(array $keys, $storeId)
     {
-        return $this->gpsrResolver->resolveByProductIds($keys, $storeId);
+        $resolved = $this->gpsrResolver->resolveByProductIds($keys, $storeId);
+        $tags     = [];
+        foreach ($resolved as $data) {
+            if (!empty($data['option_id'])) {
+                $tags[] = Brand::CACHE_TAG . '_o' . $data['option_id'];
+            }
+        }
+        if ($tags) {
+            $this->cacheableQuery->addCacheTags(array_values(array_unique($tags)));
+        }
+
+        return $resolved;
     }
 
     /**
