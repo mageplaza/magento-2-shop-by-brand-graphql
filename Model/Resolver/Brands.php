@@ -80,8 +80,8 @@ class Brands implements ResolverInterface
         Field $field,
         $context,
         ResolveInfo $info,
-        array $value = null,
-        array $args = null
+        ?array $value = null,
+        ?array $args = null
     ) {
         if (!$this->helperData->isEnabled()) {
             throw new GraphQlInputException(__('The module is disabled'));
@@ -103,7 +103,7 @@ class Brands implements ResolverInterface
         if (isset($args['filter']) && !empty($args['filter'])) {
             foreach ($args['filter'] as $key => $item) {
                 if ($key === 'value' || $key === 'default_value') {
-                    $filter['tdv' . $key] = $item;
+                    $filter['tdv.' . $key] = $item;
                 } elseif ($key === 'option_id') {
                     $filter['main_table.option_id'] = $item;
                 } else {

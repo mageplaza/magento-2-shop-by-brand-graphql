@@ -67,8 +67,8 @@ class BrandCategory implements ResolverInterface
         Field $field,
         $context,
         ResolveInfo $info,
-        array $value = null,
-        array $args = null
+        ?array $value = null,
+        ?array $args = null
     ) {
         if (!$this->helperData->isEnabled()) {
             throw new LocalizedException(__('The module is disabled'));

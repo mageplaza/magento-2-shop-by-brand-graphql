@@ -50,6 +50,20 @@ type MageplazaBrands {
   meta_description: String @doc(description: "Meta Description")
   product_quantity: Int @doc(description: "Product Quantity of Brand")
   mpbrandCategories: [MageplazaBrandsCategories] @doc(description: "The categories assigned to a brand") @resolver(class: "Mageplaza\\ShopbybrandGraphQl\\Model\\Resolver\\Categories")
+  mp_gpsr: MpGpsrInfo @doc(description: "GPSR information of the brand, store view fallback to default") @resolver(class: "Mageplaza\\ShopbybrandGraphQl\\Model\\Resolver\\Brands\\Gpsr")
+}
+
+type MpGpsrParty @doc(description: "Mageplaza GPSR party") {
+    name: String @doc(description: "Name")
+    address: String @doc(description: "Postal address")
+    email: String @doc(description: "Email")
+    url: String @doc(description: "URL")
+}
+
+type MpGpsrInfo @doc(description: "Mageplaza GPSR information") {
+    manufacturer: MpGpsrParty @doc(description: "Manufacturer")
+    eu_responsible_person: MpGpsrParty @doc(description: "EU responsible person")
+    manufacturer_outside_eu: Boolean @doc(description: "Manufacturer is established outside the EU")
 }
 
 type MageplazaBrandsCategoriesOutput {
@@ -74,6 +88,7 @@ type MageplazaBrandsCategories {
 
 interface ProductInterface {
     mpbrand: MageplazaBrands @doc(description: "Mageplaza Shopbybrand Attribute data") @resolver(class: "Mageplaza\\ShopbybrandGraphQl\\Model\\Resolver\\Product\\Brand")
+    mp_gpsr: MpGpsrInfo @doc(description: "GPSR information of the brand of the product") @resolver(class: "Mageplaza\\ShopbybrandGraphQl\\Model\\Resolver\\Product\\Gpsr")
 }
 
 type Aggregation {
